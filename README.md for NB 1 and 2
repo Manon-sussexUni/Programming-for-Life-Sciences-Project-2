@@ -14,8 +14,9 @@ arrest and apoptosis. Mutations in TP53 can interfere with these
 mechanisms and alter the expression of genes regulated by p53.
 
 Throughout this project, I wanted to determine whether AEN expression
-differs between healthy and tumour tissues, and whether its expression
-is associated with TP53 mutation status in prostate cancer.
+differs between normal and tumour tissues, whether its expression
+is associated with TP53 mutation status in prostate cancer, and
+whether this relationship can also be observed in other cancer types.
 
 ## Data
 
@@ -33,13 +34,13 @@ information about TP53 mutation status. Unlike the clinical
 dataset, the expression data are already processed and provided
 on the log2(TPM + 0.001) scale.
 
-The two datasets are independent and are used for different
-purposes throughout the project.
+The clinical dataset is used in Notebook 01, while the expression
+dataset is used in Notebooks 02 and 03.
 
 ## Notebook 01 - Clinical data and cohort description
 
 The purpose of the first notebook is to understand the clinical
-characteristics of the cohort before investigating gene expression.
+characteristics of the PRAD cohort.
 
 I initially explored the raw dataset to identify inconsistencies
 in the formatting, missing values and duplicated samples. I then
@@ -66,8 +67,8 @@ of this project.
 
 I first investigated how AEN expression varies across different
 cancer types using the `expression_landscape()` function.
-This provided an overview of the expression of AEN before
-focusing specifically on prostate cancer.
+This provided an overview of AEN expression before focusing
+specifically on prostate cancer.
 
 Among the 12 cancer types studied, PRAD ranked eighth, with a
 median expression value of 3.359 on the log2 scale.
@@ -89,9 +90,9 @@ difference between medians was relatively small (-0.100 on
 the log2 scale).
 
 A more pronounced difference was observed between TP53-mutant
-and wild-type tumours. The median expression decreased by
-0.533 log2 units in the mutant group compared with the
-wild-type group, with a p-value of 7.29 × 10⁻⁸.
+and wild-type tumours. The median expression was 0.533 log2 units
+lower in the mutant group compared with the wild-type group,
+with a p-value of 7.29 × 10⁻⁸.
 
 To visualise these results, I developed the `plot_comparison()`
 function, which represents the three groups using boxplots
@@ -103,6 +104,40 @@ Finally, the `run_analysis()` function combines the main
 statistical results and determines the direction of the
 expression change associated with TP53 mutation status.
 
+## Notebook 03 - Comparison across cancer types
+
+For the extension of this project, I chose Option C because I
+wanted to understand whether the relationship observed between
+AEN expression and TP53 mutation status in prostate cancer was
+specific to this tissue or could also be found in other cancers.
+
+I developed the `compare_across_cancers()` function to repeat
+the same statistical comparison across the different cancer
+types. I decided to require a minimum of 20 samples in each
+TP53 group to avoid drawing conclusions from very small groups.
+
+After excluding samples with missing information, all 12 cancer
+types met this requirement and were included in the analysis.
+
+The results revealed significantly lower AEN expression in
+TP53-mutant tumours in 10 of the 12 cancer types, using an
+unadjusted significance threshold of 0.05. The largest
+difference was observed in LGG, with a median difference
+of -1.419 on the log2 scale. ESCA and LUSC were the only
+cancer types without a statistically significant difference.
+
+These findings suggest that the association observed in
+prostate cancer may reflect a more widespread relationship
+between AEN expression and TP53 mutation status.
+
+However, performing 12 statistical tests also increases the
+possibility of obtaining significant results by chance.
+If there were no real differences in any of the cancer types,
+approximately 0.6 false-positive results would be expected
+at the chosen significance threshold. I therefore considered
+the results with caution, particularly those with p-values
+close to 0.05.
+
 ## Code development and design choices
 
 I developed the functions progressively, beginning with
@@ -113,25 +148,41 @@ This approach helped me understand the role of each instruction,
 check intermediate results and identify errors during the
 development process.
 
-One important design choice was to create a single
-`compare_groups()` function for both statistical comparisons.
-Since the two comparisons require the same statistical
-operations, this structure avoids unnecessary repetition
-and makes the function reusable.
+One important design choice was to create a single reusable
+`compare_groups()` function for both statistical comparisons
+in Notebook 02. Since the two comparisons require the same
+statistical operations, this structure avoids unnecessary
+repetition and allows the function to be used with different
+datasets and group labels.
+
+The same principle was applied in Notebook 03, where I reused
+the comparison function provided by the course rather than
+writing the statistical calculations again for every cancer type.
 
 I also made sure that samples with missing expression values
 or missing group labels were excluded from the relevant
 calculations. Tumours with an unknown TP53 status were
-excluded from the mutant versus wild-type comparison.
+excluded from the mutant versus wild-type comparisons.
 
 The functions are documented using descriptive comments and
 Google-style docstrings, including information about their
 parameters and expected return values.
 
-During development, I used the worked examples provided by
-the course to check the accuracy of the functions before
-applying them to my assigned datasets. All 40 automated
-checks across the two core notebooks passed successfully.
+## Testing
+
+During development, I used the worked examples and automated
+checks provided by the course to verify the accuracy and
+structure of the functions.
+
+For the extension, I also introduced two additional checks.
+The first verifies that the PRAD results agree with the
+independent statistical comparison. The second examines
+whether increasing the minimum group size from 20 to 100
+correctly excludes cancer types with insufficient samples.
+
+All 46 automated checks provided by the professor passed
+successfully, together with the two additional checks
+developed for the extension.
 
 ## Running the project
 
@@ -143,14 +194,18 @@ datasets and worked examples from the course repository.
 The data files are downloaded automatically if they are
 not already available locally.
 
-To reproduce the analysis, open the required notebook and
-execute its cells in order, starting with the setup cell.
+To reproduce the analysis in Notebooks 01 and 02, execute
+the cells in order, starting with the setup cell.
+
+For Notebook 03, run the setup cell and then execute only
+the cells associated with Option C and the final interpretation.
+Options A and B were intentionally left incomplete, as the
+project requires only one extension.
 
 The main Python libraries used throughout the project are
 Pandas, NumPy, Matplotlib and SciPy.
 
-The clinical and gene expression notebooks can be executed
-independently, as neither requires the output of the other.
+Each notebook can be executed independently.
 
 ## Conclusion
 
@@ -159,9 +214,14 @@ tumours than in wild-type tumours (median difference of -0.533
 on the log2 scale, p = 7.29 × 10⁻⁸), suggesting that AEN may be
 positively regulated by p53.
 
-However, this association alone cannot establish a direct
-regulatory relationship or demonstrate that TP53 mutations
-are the sole cause of the observed expression difference.
+The extension strengthens this interpretation by showing a
+similar decrease in AEN expression across several other
+cancer types.
+
+Nevertheless, these observations remain associations and
+cannot establish a direct regulatory relationship or demonstrate
+that TP53 mutations are the sole cause of the observed
+expression differences.
 
 ## Data sources and references
 
@@ -184,3 +244,11 @@ are the sole cause of the observed expression difference.
 - Liu et al. (2018). An integrated TCGA pan-cancer clinical
   data resource to drive high-quality survival outcome
   analytics. Cell, 173, 400-416.
+
+
+
+
+
+
+
+
